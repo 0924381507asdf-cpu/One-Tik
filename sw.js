@@ -1,5 +1,5 @@
 /* service worker بسيط: يخزن هيكل التطبيق فقط، ولا يلمس Firebase أو Cloudinary أو الفيديوهات */
-const CACHE = 'onetok-shell-v2';
+const CACHE = 'onetok-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,4 +17,14 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
   );
+});
+
+/* عند الضغط على إشعار الجهاز: افتح التطبيق على الوارد */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || { go: 'inbox' };
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.postMessage(d); return c.focus(); } }
+    return self.clients.openWindow('./?go=inbox');
+  }));
 });
