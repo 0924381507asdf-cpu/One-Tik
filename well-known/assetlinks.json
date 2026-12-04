@@ -1,8 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "app.vercel.one_tok.twa",
-    "sha256_cert_fingerprints": ["CA:73:FC:EB:30:2F:0D:8A:5A:D2:58:76:48:2C:76:FA:08:4D:98:C5:0C:1A:18:7B:6E:57:F5:B8:CE:B5:B0:3F"]
-  }
-}]
