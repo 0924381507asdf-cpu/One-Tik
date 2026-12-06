@@ -12,7 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      KS_FILE: ${{ runner.temp }}/onetok.p12
+      KS_FILE: /home/runner/onetok.p12
       KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
