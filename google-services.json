@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "879145322845",
+    "project_id": "one-tok",
+    "storage_bucket": "one-tok.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:879145322845:android:421c262f385943601300b4",
+        "android_client_info": {
+          "package_name": "com.onetok.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "879145322845-d18ah0jeh6o8g70es0v95gfot394ca3d.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.onetok.app",
+            "certificate_hash": "d641e6fca71a822bf1b2cd8d6b52aa068545af53"
+          }
+        },
+        {
+          "client_id": "879145322845-6ec5ild89psmffjc5iu4eekmeb1lvuj8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_Q2JSfoIqgBnU-s_Mkk2k64pipwowQmY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "879145322845-6ec5ild89psmffjc5iu4eekmeb1lvuj8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
