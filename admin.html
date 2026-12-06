@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم ون توك</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{--a1:#8B5CF6;--a2:#EC4899;--bg:#07070C;--s1:#12121B;--s2:#1C1C2A;--fg:#F6F6FB;--mut:#9C9CB4;--line:#ffffff1c;--ok:#34D399;--bad:#FF6B6B;--warn:#FFC247;--grad:linear-gradient(135deg,var(--a1),var(--a2));color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--fg)}
+[hidden]{display:none!important}
+.field{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:0}
+.field:focus{border-color:var(--a1)}
+.btn{padding:9px 16px;border-radius:12px;font-weight:600;font-size:14px;background:var(--s2);border:1px solid var(--line)}
+.btn.p{background:var(--grad);border:0}
+.btn.ok{background:#34D39922;color:var(--ok);border-color:#34D39955}
+.btn.bad{background:#FF6B6B22;color:var(--bad);border-color:#FF6B6B55}
+.btn:disabled{opacity:.5}
+.muted{color:var(--mut)}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:Lalezar,sans-serif}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:100%;max-width:380px;background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.lbox h1{font-size:34px;text-align:center}
+.err{color:var(--bad);font-size:13px;min-height:18px;text-align:center}
+/* layout */
+#dash{display:flex;min-height:100vh}
+aside{width:230px;flex:none;background:var(--s1);border-inline-end:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside h1{font-size:28px;padding:0 10px 14px}
+aside button{text-align:start;padding:11px 14px;border-radius:12px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+aside button.on{background:var(--grad);color:#fff}
+aside button:not(.on):hover{background:var(--s2)}
+.pill{background:var(--bad);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px}
+aside .sp{flex:1}
+main{flex:1;padding:26px;min-width:0}
+main h2{font-size:22px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card b{display:block;font-size:30px;font-family:Lalezar,sans-serif;font-weight:400}
+.card span{color:var(--mut);font-size:13px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px}
+.row .info{flex:1;min-width:0}
+.row .info b{display:block}
+.row .info small{color:var(--mut);display:block;line-height:1.7;word-break:break-word}
+.row .acts{display:flex;gap:6px;flex-wrap:wrap}
+.av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:var(--s2);display:grid;place-items:center;font-weight:700}
+.vb{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-inline-start:4px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{padding:8px 16px;border-radius:999px;background:var(--s1);border:1px solid var(--line);font-size:14px}
+.tabs button.on{background:var(--grad);border:0}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.vcard{background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vcard video{width:100%;aspect-ratio:9/14;object-fit:cover;background:#000;display:block}
+.vcard div{padding:10px;font-size:13px;display:flex;flex-direction:column;gap:6px}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;display:inline-block}
+.tag.pending{background:#FFC24722;color:var(--warn)}
+.tag.approved{background:#34D39922;color:var(--ok)}
+.tag.rejected{background:#FF6B6B22;color:var(--bad)}
+#toast{position:fixed;top:20px;left:50%;transform:translate(-50%,-20px);background:#fff;color:#0b0b12;padding:10px 20px;border-radius:999px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}
+.spin{width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--a1);border-radius:50%;animation:r .8s linear infinite;margin:40px auto}
+@keyframes r{to{transform:rotate(360deg)}}
+#mtop{display:none}
+@media(max-width:760px){
+  #dash{flex-direction:column}
+  aside{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:10px}
+  aside h1,aside .sp{display:none}
+  aside button{white-space:nowrap}
+  main{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="lbox">
+    <h1 class="g">ون توك · الأدمن</h1>
+    <input class="field" id="lEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr">
+    <input class="field" id="lPass" type="password" placeholder="كلمة المرور" dir="ltr">
+    <div class="err" id="lErr"></div>
+    <button class="btn p" id="lGo">دخول</button>
+    <button class="btn" id="lG">الدخول بحساب جوجل</button>
+  </div>
+</div>
+
+<div id="dash" hidden>
+  <aside>
+    <h1 class="g">ون توك</h1>
+    <button data-t="home" class="on">📊 نظرة عامة</button>
+    <button data-t="reqs">✔ طلبات التوثيق <b class="pill" id="pReq" hidden></b></button>
+    <button data-t="users">👥 المستخدمون</button>
+    <button data-t="videos">🎬 الفيديوهات</button>
+    <button data-t="verified">💜 الموثّقون</button>
+    <div class="sp"></div>
+    <button id="logout">↩ تسجيل الخروج</button>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+/* نفس إعدادات التطبيق */
+const firebaseConfig = {
+  apiKey: "AIzaSyDx0pfEECXtgwzyPESM3R9SFD9JHkk0K44",
+  authDomain: "one-tok.firebaseapp.com",
+  projectId: "one-tok",
+  storageBucket: "one-tok.firebasestorage.app",
+  messagingSenderId: "879145322845",
+  appId: "1:879145322845:web:83dd3df397cbc4701300b4"
+};
+const ADMIN_EMAIL = '0924381mrxs@gmail.com';
+const V = "10.12.2", base = `https://www.gstatic.com/firebasejs/${V}/`;
+const [{ initializeApp }, Au, F] = await Promise.all([
+  import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+const app = initializeApp(firebaseConfig), auth = Au.getAuth(app), db = F.getFirestore(app);
+auth.languageCode = 'ar';
+const col = (...p) => F.collection(db, ...p), dref = (...p) => F.doc(db, ...p);
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => { n = +n || 0; return n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n); };
+const when = t => t ? new Date(t).toLocaleString('ar', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2400); }
+const av = (p, n) => p ? `<img class="av" src="${esc(p)}" alt="">` : `<div class="av">${esc((n || '?').charAt(0))}</div>`;
+const BADGE = '<svg class="vb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#8B5CF6"/><path d="M7.6 12.4l3 3 5.9-6.2" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const spin = '<div class="spin"></div>';
+
+let VERIFIED = new Set(), tab = 'home', reqTab = 'pending';
+const isAdmin = u => !!u && u.emailVerified && (u.email || '').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+/* ---------- الدخول ---------- */
+const authErr = e => ({ 'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة', 'auth/invalid-email': 'البريد غير صالح', 'auth/too-many-requests': 'محاولات كثيرة، حاول لاحقاً', 'auth/popup-closed-by-user': 'أُغلقت نافذة جوجل' }[e && e.code] || 'حدث خطأ');
+$('#lGo').onclick = async () => { $('#lErr').textContent = ''; try { await Au.signInWithEmailAndPassword(auth, $('#lEmail').value.trim(), $('#lPass').value); } catch (e) { $('#lErr').textContent = authErr(e); } };
+$('#lG').onclick = async () => { try { await Au.signInWithPopup(auth, new Au.GoogleAuthProvider()); } catch (e) { $('#lErr').textContent = authErr(e); } };
+$('#logout').onclick = () => Au.signOut(auth);
+Au.onAuthStateChanged(auth, async u => {
+  if (!u) { $('#login').hidden = false; $('#dash').hidden = true; return; }
+  if (!isAdmin(u)) { $('#lErr').textContent = 'هذا الحساب ليس أدمن، أو بريده غير موثّق'; $('#login').hidden = false; $('#dash').hidden = true; await Au.signOut(auth); return; }
+  $('#login').hidden = true; $('#dash').hidden = false;
+  await loadVerified(); render(); refreshPending();
+});
+async function loadVerified() { const s = await F.getDocs(col('verified')); VERIFIED = new Set(s.docs.map(d => d.id)); }
+async function refreshPending() {
+  try { const c = await F.getCountFromServer(F.query(col('verifyRequests'), F.where('status', '==', 'pending'))); const n = c.data().count; $('#pReq').textContent = n; $('#pReq').hidden = !n; } catch (e) { console.error(e); }
+}
+$$('aside [data-t]').forEach(b => b.onclick = () => { tab = b.dataset.t; $$('aside [data-t]').forEach(x => x.classList.toggle('on', x === b)); render(); });
+
+/* ---------- العمليات ---------- */
+async function notify(uid, type, extra = {}) {
+  await F.setDoc(F.doc(col('notifications')), { to: uid, from: auth.currentUser.uid, fromName: 'فريق ون توك', fromUsername: 'onetok', fromPhoto: '', type, createdAt: Date.now(), ...extra });
+}
+async function setVerified(uid, on) {
+  if (on) await F.setDoc(dref('verified', uid), { at: Date.now() }); else await F.deleteDoc(dref('verified', uid));
+  on ? VERIFIED.add(uid) : VERIFIED.delete(uid);
+  if (on) await notify(uid, 'verified').catch(console.error);
+}
+async function approve(uid) {
+  await setVerified(uid, true);
+  await F.setDoc(dref('verifyRequests', uid), { status: 'approved', reviewedAt: Date.now() }, { merge: true });
+}
+async function reject(uid, note) {
+  await F.setDoc(dref('verifyRequests', uid), { status: 'rejected', note: note || '', reviewedAt: Date.now() }, { merge: true });
+  await notify(uid, 'verify_rejected', { text: note || '' }).catch(console.error);
+}
+
+/* ---------- الصفحات ---------- */
+const main = $('#main');
+function render() { ({ home: pHome, reqs: pReqs, users: pUsers, videos: pVideos, verified: pVerified })[tab](); }
+
+async function pHome() {
+  main.innerHTML = '<h2>نظرة عامة</h2>' + spin;
+  try {
+    const cnt = async (c, ...q) => (await F.getCountFromServer(F.query(col(c), ...q))).data().count;
+    const [u, v, s, ver, pend] = await Promise.all([cnt('users'), cnt('videos'), cnt('stories'), cnt('verified'), cnt('verifyRequests', F.where('status', '==', 'pending'))]);
+    const top = await F.getDocs(F.query(col('videos'), F.orderBy('likes', 'desc'), F.limit(5)));
+    main.innerHTML = `<h2>نظرة عامة</h2><div class="cards">
+      <div class="card"><b class="g">${fmt(u)}</b><span>مستخدم</span></div>
+      <div class="card"><b class="g">${fmt(v)}</b><span>فيديو</span></div>
+      <div class="card"><b class="g">${fmt(s)}</b><span>قصة</span></div>
+      <div class="card"><b class="g">${fmt(ver)}</b><span>حساب موثّق</span></div>
+      <div class="card"><b class="g">${fmt(pend)}</b><span>طلب توثيق معلّق</span></div></div>
+      <h2 style="margin-top:26px">أكثر الفيديوهات إعجاباً</h2><div class="list">${top.docs.map(d => { const x = d.data(); return `<div class="row"><div class="info"><b>${esc(x.userName)} <span class="muted">@${esc(x.username)}</span></b><small>${esc((x.caption || '').slice(0, 100))}</small></div><span>❤ ${fmt(x.likes)} · 👁 ${fmt(x.views)}</span></div>`; }).join('') || '<div class="empty">لا توجد فيديوهات</div>'}</div>`;
+  } catch (e) { console.error(e); main.innerHTML = '<div class="empty">تعذر التحميل، تحقق من قواعد Firestore</div>'; }
+}
+
+async function pReqs() {
+  main.innerHTML = `<h2>طلبات التوثيق</h2><div class="tabs">${[['pending', 'معلّقة'], ['approved', 'مقبولة'], ['rejected', 'مرفوضة']].map(([k, t]) => `<button data-r="${k}" class="${k === reqTab ? 'on' : ''}">${t}</button>`).join('')}</div><div id="rl">${spin}</div>`;
+  $$('[data-r]', main).forEach(b => b.onclick = () => { reqTab = b.dataset.r; pReqs(); });
+  try {
+    const r = await F.getDocs(F.query(col('verifyRequests'), F.where('status', '==', reqTab), F.limit(100)));
+    const list = r.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.createdAt - a.createdAt);
+    $('#rl').innerHTML = list.length ? `<div class="list">${list.map(q => `<div class="row" data-id="${esc(q.id)}">${av(q.photoURL, q.name)}
+      <div class="info"><b>${esc(q.name)}${VERIFIED.has(q.id) ? BADGE : ''} <span class="muted" dir="ltr">@${esc(q.username)}</span></b>
+      <small>${esc(q.reason || 'بدون سبب')}</small>${q.link ? `<small><a href="${esc(q.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--a1)">${esc(q.link)}</a></small>` : ''}
+      <small>المتابعون: ${fmt(q.followers)} · ${when(q.createdAt)}${q.note ? ' · ملاحظة: ' + esc(q.note) : ''}</small></div>
+      ${reqTab === 'pending' ? '<div class="acts"><button class="btn ok" data-a="ok">قبول</button><button class="btn bad" data-a="no">رفض</button></div>' : `<span class="tag ${reqTab}">${reqTab === 'approved' ? 'مقبول' : 'مرفوض'}</span>`}</div>`).join('')}</div>` : '<div class="empty">لا توجد طلبات</div>';
+    $('#rl').onclick = async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return; const id = b.closest('.row').dataset.id; b.disabled = true;
+      try {
+        if (b.dataset.a === 'ok') { await approve(id); toast('تم التوثيق ✓'); }
+        else { const note = prompt('سبب الرفض (يظهر للمستخدم، اختياري):', ''); if (note === null) { b.disabled = false; return; } await reject(id, note.trim()); toast('تم الرفض'); }
+        pReqs(); refreshPending();
+      } catch (err) { console.error(err); toast('تعذر التنفيذ، تحقق من القواعد'); b.disabled = false; }
+    };
+  } catch (e) { console.error(e); $('#rl').innerHTML = '<div class="empty">تعذر التحميل</div>'; }
+}
+
+async function pUsers() {
+  main.innerHTML = '<h2>المستخدمون</h2><input class="field" id="uq" placeholder="بحث بالاسم أو اسم المستخدم..." style="margin-bottom:14px"><div id="ul">' + spin + '</div>';
+  try {
+    const r = await F.getDocs(F.query(col('users'), F.orderBy('createdAt', 'desc'), F.limit(200)));
+    const all = r.docs.map(d => ({ uid: d.id, ...d.data() }));
+    const draw = q => {
+      q = q.trim().toLowerCase(); const l = all.filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.username || '').includes(q));
+      $('#ul').innerHTML = l.length ? `<div class="list">${l.map(u => `<div class="row" data-id="${esc(u.uid)}">${av(u.photoURL, u.name)}<div class="info"><b>${esc(u.name)}${VERIFIED.has(u.uid) ? BADGE : ''}</b><small dir="ltr" style="text-align:right">@${esc(u.username)}</small><small>متابِع ${fmt(u.followers)} · إعجاب ${fmt(u.likes)} · ${when(u.createdAt)}</small></div>
+        <div class="acts"><button class="btn ${VERIFIED.has(u.uid) ? 'bad' : 'ok'}" data-v>${VERIFIED.has(u.uid) ? 'إلغاء التوثيق' : 'توثيق'}</button></div></div>`).join('')}</div>` : '<div class="empty">لا نتائج</div>';
+    };
+    draw(''); $('#uq').oninput = e => draw(e.target.value);
+    $('#ul').onclick = async e => { const b = e.target.closest('[data-v]'); if (!b) return; const id = b.closest('.row').dataset.id, on = !VERIFIED.has(id); b.disabled = true;
+      try { await setVerified(id, on); toast(on ? 'تم التوثيق ✓' : 'أُلغي التوثيق'); draw($('#uq').value); } catch (err) { console.error(err); toast('تعذر التنفيذ'); b.disabled = false; } };
+  } catch (e) { console.error(e); $('#ul').innerHTML = '<div class="empty">تعذر التحميل</div>'; }
+}
+
+async function pVideos() {
+  main.innerHTML = '<h2>الفيديوهات</h2><div id="vl">' + spin + '</div>';
+  try {
+    const r = await F.getDocs(F.query(col('videos'), F.orderBy('createdAt', 'desc'), F.limit(60)));
+    const list = r.docs.map(d => ({ id: d.id, ...d.data() }));
+    $('#vl').innerHTML = list.length ? `<div class="vgrid">${list.map(v => `<div class="vcard" data-id="${esc(v.id)}"><video src="${esc(v.url)}#t=0.5" controls preload="metadata" playsinline></video><div><b>${esc(v.userName)}${VERIFIED.has(v.uid) ? BADGE : ''}</b><span class="muted">${esc((v.caption || '').slice(0, 60))}</span><span class="muted">❤ ${fmt(v.likes)} · 💬 ${fmt(v.comments)} · 👁 ${fmt(v.views)}</span><button class="btn bad" data-d>حذف</button></div></div>`).join('')}</div>` : '<div class="empty">لا توجد فيديوهات</div>';
+    $('#vl').onclick = async e => { const b = e.target.closest('[data-d]'); if (!b || !confirm('حذف هذا الفيديو نهائياً؟')) return;
+      const c = b.closest('.vcard'); b.disabled = true;
+      try { await F.deleteDoc(dref('videos', c.dataset.id)); c.remove(); toast('تم الحذف'); } catch (err) { console.error(err); toast('تعذر الحذف'); b.disabled = false; } };
+  } catch (e) { console.error(e); $('#vl').innerHTML = '<div class="empty">تعذر التحميل</div>'; }
+}
+
+async function pVerified() {
+  main.innerHTML = '<h2>الحسابات الموثّقة</h2><div id="vr">' + spin + '</div>';
+  try {
+    const us = await Promise.all([...VERIFIED].map(async id => { const s = await F.getDoc(dref('users', id)); return s.exists() ? { uid: id, ...s.data() } : { uid: id, name: id, username: '' }; }));
+    $('#vr').innerHTML = us.length ? `<div class="list">${us.map(u => `<div class="row" data-id="${esc(u.uid)}">${av(u.photoURL, u.name)}<div class="info"><b>${esc(u.name)}${BADGE}</b><small dir="ltr" style="text-align:right">@${esc(u.username)}</small></div><button class="btn bad" data-v>إلغاء التوثيق</button></div>`).join('')}</div>` : '<div class="empty">لا توجد حسابات موثّقة</div>';
+    $('#vr').onclick = async e => { const b = e.target.closest('[data-v]'); if (!b || !confirm('إلغاء توثيق هذا الحساب؟')) return;
+      try { await setVerified(b.closest('.row').dataset.id, false); toast('أُلغي التوثيق'); pVerified(); } catch (err) { console.error(err); toast('تعذر التنفيذ'); } };
+  } catch (e) { console.error(e); $('#vr').innerHTML = '<div class="empty">تعذر التحميل</div>'; }
+}
+</script>
+</body>
+</html>
